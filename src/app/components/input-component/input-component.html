@@ -1,0 +1,38 @@
+<div class="controls">
+  <form (submit)="onSubmit($event)">
+    <input #input type="text" placeholder="Що потрібно зробити?">
+    <select #prioritySelect>
+      <option value="low">Низький</option>
+      <option value="medium" selected>Середній</option>
+      <option value="high">Високий</option>
+    </select>
+    <button type="submit">Додати</button>
+  </form>
+
+  <div class="filter-buttons">
+    <button (click)="filter = 'all'" [class.active]="filter === 'all'">Всі</button>
+    <button (click)="filter = 'active'" [class.active]="filter === 'active'">Активні</button>
+    <button (click)="filter = 'completed'" [class.active]="filter === 'completed'">Виконані</button>
+  </div>
+</div>
+
+<div class="to-do-list">
+  @for (task of filteredTasks; track task.id) {
+    <div class="task-item" [class.completed]="task.completed" [attr.data-priority]="task.priority">
+      
+      <input type="checkbox" [checked]="task.completed" (change)="inputService.toggleTask(task)">
+
+      @if (editingTaskId === task.id) {
+        <input #editInput [value]="task.title" (keyup.enter)="saveEdit(task, editInput.value)">
+        <button (click)="saveEdit(task, editInput.value)">💾</button>
+      } @else {
+        <span class="task-text" (dblclick)="startEdit(task)">
+          [{{task.priority}}] {{ task.title }}
+        </span>
+        <button (click)="startEdit(task)">✏️</button>
+      }
+
+      <button (click)="inputService.deleteTask(task.id)">❌</button>
+    </div>
+  }
+</div>
